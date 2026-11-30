@@ -9,6 +9,7 @@ import { Dukkan, TOTAL as DUKKAN_TOTAL } from "./Dukkan";
 import { Gunesli, TOTAL as GUNESLI_TOTAL } from "./Gunesli";
 import { Bagcilar, TOTAL as BAGCILAR_TOTAL } from "./Bagcilar";
 import { BagcilarTeaser, TEASER_TOTAL } from "./BagcilarTeaser";
+import { OnurPark, ONUR_TOTAL } from "./OnurPark";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -41,6 +42,14 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       </Folder>
+      <Composition
+        id="OnurPark"
+        component={OnurPark}
+        durationInFrames={ONUR_TOTAL}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="BagcilarTeaser"
         component={BagcilarTeaser}
