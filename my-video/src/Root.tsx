@@ -10,6 +10,7 @@ import { Gunesli, TOTAL as GUNESLI_TOTAL } from "./Gunesli";
 import { Bagcilar, TOTAL as BAGCILAR_TOTAL } from "./Bagcilar";
 import { BagcilarTeaser, TEASER_TOTAL } from "./BagcilarTeaser";
 import { OnurPark, ONUR_TOTAL } from "./OnurPark";
+import { Kumburgaz, KUMBURGAZ_TOTAL } from "./Kumburgaz";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -42,6 +43,14 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       </Folder>
+      <Composition
+        id="Kumburgaz"
+        component={Kumburgaz}
+        durationInFrames={KUMBURGAZ_TOTAL}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="OnurPark"
         component={OnurPark}
