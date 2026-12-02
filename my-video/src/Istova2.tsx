@@ -10,10 +10,10 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { loadFont as loadSyne } from "@remotion/google-fonts/Syne";
+import { loadFont as loadMont } from "@remotion/google-fonts/Montserrat";
 import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
 
-const { fontFamily: DISP } = loadSyne("normal", { weights: ["600", "700", "800"], subsets: ["latin", "latin-ext"] });
+const { fontFamily: DISP } = loadMont("normal", { weights: ["700", "800", "900"], subsets: ["latin", "latin-ext"] });
 const { fontFamily: SANS } = loadJakarta("normal", { weights: ["500", "600", "700", "800"], subsets: ["latin", "latin-ext"] });
 
 const FPS = 30;
@@ -39,10 +39,10 @@ const PHONE = "+90 534 878 42 22";
 /* ------------------------------------------------- timeline (measured VO) */
 type Scene = { k: string; lead: number; speech: number; file?: string; trim?: number; extra?: number };
 const SCENES_DEF: Scene[] = [
-  { k: "hook", lead: 0.5, speech: 1.67, file: "hook", extra: 1.9 },
-  { k: "plan", lead: 0, speech: 0, extra: 4.4 },
-  { k: "view", lead: 0, speech: 0, extra: 4.2 },
-  { k: "inside", lead: 0.25, speech: 2.14, file: "ferah", extra: 2.4 },
+  { k: "hook", lead: 0.45, speech: 3.3, file: "v1", extra: 0.35 },
+  { k: "plan", lead: 0.3, speech: 4.7, file: "v2", extra: 0.35 },
+  { k: "view", lead: 0.3, speech: 4.28, file: "v3", extra: 0.5 },
+  { k: "inside", lead: 0.3, speech: 3.8, file: "v4", extra: 1.3 },
   { k: "secure", lead: 0.3, speech: 5.5, file: "n2" },
   { k: "amen", lead: 0.3, speech: 6.75, file: "n3", extra: 0.2 },
   { k: "transit", lead: 0.3, speech: 9.5, file: "n4" },
@@ -189,10 +189,10 @@ const Shade: React.FC<{ top?: number; bottom?: number; mid?: number }> = ({ top 
 );
 
 /* ------------------------------------------------- transitions */
-type Tr = "none" | "fins" | "elevator" | "truck" | "crane" | "diag" | "fly";
+type Tr = "none" | "fins" | "elevator" | "truck" | "crane" | "diag" | "fly" | "cube" | "flip";
 const TR: Record<string, Tr> = {
-  hook: "none", plan: "elevator", view: "crane", inside: "truck", secure: "fins", amen: "crane",
-  transit: "diag", invest: "fly", end: "truck",
+  hook: "none", plan: "elevator", view: "crane", inside: "cube", secure: "fins", amen: "flip",
+  transit: "diag", invest: "cube", end: "truck",
 };
 /** drone-style move for both leaving + arriving scenes */
 const droneTf = (type: Tr, p: number, dir: "in" | "out") => {
@@ -203,9 +203,11 @@ const droneTf = (type: Tr, p: number, dir: "in" | "out") => {
   if (type === "crane") return `translateY(${-g * q * H}px) rotateX(${-g * q * 28}deg)`;
   if (type === "diag") return `translate(${g * q * W * 0.9}px, ${-g * q * H * 0.6}px) rotateY(${-g * q * 24}deg) rotateX(${-g * q * 16}deg) rotateZ(${bank * 1.5}deg)`;
   if (type === "fly") return dir === "in" ? `translateZ(${-q * 2200}px)` : `translateZ(${q * 700}px)`;
+  if (type === "cube") return `translateZ(${-W / 2}px) rotateY(${(dir === "in" ? 1 : -1) * q * 90}deg) translateZ(${W / 2}px)`;
+  if (type === "flip") return dir === "in" ? `rotateX(${-q * 100}deg)` : `rotateX(${q * 100}deg)`;
   return "none";
 };
-const isDrone = (t: Tr) => t === "truck" || t === "crane" || t === "diag" || t === "fly";
+const isDrone = (t: Tr) => t === "truck" || t === "crane" || t === "diag" || t === "fly" || t === "cube" || t === "flip";
 
 /** copper façade fins (louvers) — close over old scene, open on the new one */
 const Fins: React.FC<{ p: number }> = ({ p }) => {
@@ -265,7 +267,7 @@ const Stage: React.FC<{ k: string; next?: string; children: React.ReactNode }> =
   }
   return (
     <AbsoluteFill style={{ perspective: 1600, zIndex: 0 }}>
-      <AbsoluteFill style={{ transform, opacity, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden" }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ transform, opacity, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden", transformOrigin: inT === "flip" && f < OVER ? "50% 0%" : outT === "flip" && f >= dur ? "50% 100%" : "50% 50%", backfaceVisibility: "hidden" }}>{children}</AbsoluteFill>
       {overlay}
     </AbsoluteFill>
   );
@@ -294,8 +296,8 @@ const Hook: React.FC = () => {
           })}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 14 }}>
-          <Text3D at={L + 1.2} size={96} color={C.copperL} side="#5E2D12" depth={7} style={{ whiteSpace: "nowrap" }}>2+1 DAİRE</Text3D>
-          <div style={{ transform: `scale(${spring({ frame: useCurrentFrame() - s(L + 0.4), fps: FPS, config: { damping: 11 } })})`, padding: "10px 26px", borderRadius: 14, background: C.teal, fontFamily: SANS, fontWeight: 800, fontSize: 38, letterSpacing: 5, color: C.night }}>SATILIK</div>
+          <Text3D at={L + 2.0} size={96} color={C.copperL} side="#5E2D12" depth={7} style={{ whiteSpace: "nowrap" }}>2+1 DAİRE</Text3D>
+          <div style={{ transform: `scale(${spring({ frame: useCurrentFrame() - s(L + 2.3), fps: FPS, config: { damping: 11 } })})`, padding: "10px 26px", borderRadius: 14, background: C.teal, fontFamily: SANS, fontWeight: 800, fontSize: 38, letterSpacing: 5, color: C.night }}>SATILIK</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -305,10 +307,11 @@ const Hook: React.FC = () => {
 /** 2 — PLAN: floor indicator to 12 + 2+1 floor plan + brüt/net */
 const Plan: React.FC = () => {
   const t = useT();
-  const floor = Math.max(1, Math.min(12, Math.floor(1 + 11 * pr(t, 0.2, 1.4, Easing.out(Easing.quad)))));
-  const draw = pr(t, 1.2, 2.6, inOut);
-  const brut = Math.round(125 * pr(t, 2.2, 3.1, Easing.out(Easing.cubic)));
-  const net = Math.round(86 * pr(t, 2.7, 3.6, Easing.out(Easing.cubic)));
+  const L = SC.plan.lead;
+  const floor = Math.max(1, Math.min(12, Math.floor(1 + 11 * pr(t, L, L + 1.0, Easing.out(Easing.quad)))));
+  const draw = pr(t, L + 0.9, L + 2.4, inOut);
+  const brut = Math.round(125 * pr(t, L + 1.47, L + 2.4, Easing.out(Easing.cubic)));
+  const net = Math.round(86 * pr(t, L + 2.98, L + 3.8, Easing.out(Easing.cubic)));
   const path = "M100 80 H900 V640 H540 V470 H100 Z M100 300 H400 M400 80 V470 M640 80 V300 H900 M640 300 V470 H900";
   const card = (at: number, lab: string, v: number, accent: string) => {
     const p = pr(t, at, at + 0.6);
@@ -332,7 +335,7 @@ const Plan: React.FC = () => {
           <div style={{ fontFamily: DISP, fontWeight: 800, fontSize: 190, lineHeight: 1, color: "#F87171", textShadow: "0 0 30px rgba(248,113,113,.7)", minWidth: 250, textAlign: "center" }}>{floor}</div>
           <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, color: C.white, letterSpacing: 4 }}>.KAT</div>
         </div>
-        <div style={{ marginTop: 18, fontFamily: SANS, fontWeight: 800, fontSize: 34, letterSpacing: 8, color: C.copperL, opacity: pr(t, 1.3, 1.8) }}>YÜKSEK KAT AVANTAJI</div>
+        <div style={{ marginTop: 18, fontFamily: SANS, fontWeight: 800, fontSize: 34, letterSpacing: 8, color: C.copperL, opacity: pr(t, L + 0.9, L + 1.4) }}>YÜKSEK KAT AVANTAJI</div>
       </AbsoluteFill>
       <AbsoluteFill style={{ perspective: 1300, alignItems: "center", paddingTop: 640 }}>
         <div style={{ position: "relative", width: 1000, height: 720, transform: `rotateX(${44 - 10 * draw}deg) rotateZ(${-6 + 4 * Math.sin(t * 0.7)}deg)`, transformStyle: "preserve-3d" }}>
@@ -346,8 +349,8 @@ const Plan: React.FC = () => {
       </AbsoluteFill>
       <AbsoluteFill style={{ justifyContent: "flex-end", padding: "0 60px", paddingBottom: 280 }}>
         <div style={{ display: "flex", gap: 24 }}>
-          {card(2.2, "BRÜT", brut, C.copperL)}
-          {card(2.7, "NET", net, C.teal)}
+          {card(L + 1.47, "BRÜT", brut, C.copperL)}
+          {card(L + 2.98, "NET", net, C.teal)}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -357,7 +360,8 @@ const Plan: React.FC = () => {
 /** 3 — VIEW: Belgrad forest — illustrated layered forest seen through a 3D black window frame */
 const View: React.FC = () => {
   const t = useT();
-  const fly = pr(t, 0.1, 2.0, inOut);
+  const L = SC.view.lead;
+  const fly = pr(t, 0.1, L + 1.6, inOut);
   const layer = (k: number, col: string, base: number, amp: number, seed: number) => {
     let d = `M0 1920 L0 ${base}`;
     for (let x = 0; x <= 1080; x += 36) {
@@ -387,40 +391,55 @@ const View: React.FC = () => {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ padding: "0 60px", paddingTop: 260 }}>
-        <Kicker at={1.4} text="MANZARA" color={C.night} />
+        <Kicker at={L} text="YÜKSEK KAT AVANTAJI" color={C.night} />
       </AbsoluteFill>
       <AbsoluteFill style={{ padding: "0 60px", justifyContent: "flex-end", paddingBottom: 290 }}>
-        <Text3D at={1.5} size={110} color={C.white} side="#1B3A26">BELGRAD</Text3D>
-        <Text3D at={1.7} size={92} color="#86EFAC" side="#14532D" style={{ whiteSpace: "nowrap" }}>ORMANLARI</Text3D>
-        <Text3D at={2.3} size={46} color={C.white} side="#1B3A26" depth={4} style={{ marginTop: 14, whiteSpace: "nowrap" }}>Açık & ferah manzara</Text3D>
+        <Text3D at={L + 1.67} size={110} color={C.white} side="#1B3A26">BELGRAD</Text3D>
+        <Text3D at={L + 1.9} size={92} color="#86EFAC" side="#14532D" style={{ whiteSpace: "nowrap" }}>ORMANLARI</Text3D>
+        <Text3D at={L + 3.38} size={46} color={C.white} side="#1B3A26" depth={4} style={{ marginTop: 14, whiteSpace: "nowrap" }}>Açık & ferah manzara</Text3D>
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/** 3 — INSIDE: furnished interiors on a rotating 3D carousel */
+/** 3 — INSIDE: rooms on a rotating 3D cube, one face per room (synced to VO) */
+const ROOMS: [string, string, number][] = [
+  ["living.jpg", "AYDINLIK SALON", 0],
+  ["room.jpg", "GÜN IŞIĞI", 0.9],
+  ["kitchen.jpg", "MODERN MUTFAK", 1.78],
+  ["bath.jpg", "ŞIK BANYOLAR", 2.81],
+  ["shower.jpg", "DUŞAKABİN", 3.45],
+  ["bed.jpg", "YATAK ODASI", 4.1],
+];
 const Inside: React.FC = () => {
   const t = useT();
-  const imgs = ["living.jpg", "kitchen.jpg", "furnished.jpg", "room.jpg", "bath.jpg", "bed.jpg", "shower.jpg"];
-  const N = imgs.length;
-  const R = 760;
-  const rot = interpolate(t, [0, 3.4], [20, -150], { ...cl, easing: Easing.inOut(Easing.sin) });
+  const L = SC.inside.lead;
+  let turn = 0;
+  ROOMS.forEach(([, , at], i) => { if (i > 0) turn += pr(t, L + at - 0.15, L + at + 0.35, inOut); });
+  const idx = Math.min(ROOMS.length - 1, Math.round(turn));
+  const D = 380; // half depth of the cube (face width 760)
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, ${C.slate}, ${C.night} 70%)` }}>
+    <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 50%, ${C.slate}, ${C.night} 70%)` }}>
       <Blueprint opacity={0.1} />
-      <AbsoluteFill style={{ perspective: 1700, alignItems: "center", justifyContent: "center" }}>
-        <div style={{ position: "relative", width: 540, height: 860, transformStyle: "preserve-3d", transform: `translateZ(${-R}px) rotateX(-4deg) rotateY(${rot}deg)` }}>
-          {imgs.map((im, i) => (
-            <div key={im} style={{ position: "absolute", inset: 0, transform: `rotateY(${(i * 360) / N}deg) translateZ(${R}px)`, borderRadius: 34, overflow: "hidden", border: `6px solid ${C.white}`, boxShadow: "0 40px 80px rgba(0,0,0,.6)" }}>
-              <Img src={A(im)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.08) saturate(1.12) brightness(1.05)" }} />
-            </div>
-          ))}
+      <AbsoluteFill style={{ perspective: 1600, alignItems: "center", justifyContent: "center", paddingTop: 120 }}>
+        <div style={{ position: "relative", width: 760, height: 1000, transformStyle: "preserve-3d", transform: `translateZ(${-D}px) rotateX(-6deg) rotateY(${-turn * 90 + Math.sin(t * 0.9) * 6}deg)` }}>
+          {ROOMS.map(([im], i) => {
+            const vis = Math.abs(turn - i) < 1.2;
+            if (!vis) return null;
+            return (
+              <div key={im} style={{ position: "absolute", inset: 0, transform: `rotateY(${i * 90}deg) translateZ(${D}px)`, borderRadius: 30, overflow: "hidden", border: `6px solid ${C.white}`, boxShadow: "0 50px 90px rgba(0,0,0,.6)", backfaceVisibility: "hidden" }}>
+                <Img src={A(im)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.08) saturate(1.1) brightness(1.06)" }} />
+              </div>
+            );
+          })}
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{ padding: "0 60px", paddingTop: 260 }}>
-        <Kicker at={0.25} text="İÇ MEKAN" />
-        <Text3D at={0.3} size={120}>FERAH &</Text3D>
-        <Text3D at={0.9} size={120} color={C.copperL} side="#5E2D12">AYDINLIK</Text3D>
+      <AbsoluteFill style={{ padding: "0 60px", paddingTop: 250 }}>
+        <Kicker at={L} text="İÇ MEKAN" />
+      </AbsoluteFill>
+      {/* room label */}
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 250 }}>
+        <div key={idx} style={{ padding: "16px 40px", borderRadius: 20, background: C.copper, boxShadow: "0 10px 0 #5E2D12, 0 30px 60px rgba(0,0,0,.5)", fontFamily: DISP, fontWeight: 900, fontSize: 54, letterSpacing: 2, color: C.white, whiteSpace: "nowrap", transform: `perspective(800px) rotateX(${(1 - pr(t, L + ROOMS[idx][2], L + ROOMS[idx][2] + 0.4)) * -90}deg)`, transformOrigin: "50% 0%" }}>{ROOMS[idx][1]}</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -433,7 +452,14 @@ const Secure: React.FC = () => {
   const lanes = pr(t, L + 4.15, L + 5.0, inOut);
   return (
     <AbsoluteFill>
-      <Photo3D src={A("s2.jpg")} len={6.5} ry={[6, -6]} rx={[10, 2]} y={[-40, 40]} z={[1.15, 1.3]} grade />
+      <AbsoluteFill style={{ perspective: 1500 }}>
+        <AbsoluteFill style={{ transformOrigin: "0% 50%", transform: `rotateY(${-pr(t, L + 1.2, L + 1.9, inOut) * 100}deg)`, zIndex: 2, backfaceVisibility: "hidden" }}>
+          <Photo3D src={A("s2.jpg")} len={2.2} ry={[6, -2]} rx={[10, 4]} z={[1.15, 1.25]} grade />
+        </AbsoluteFill>
+        <AbsoluteFill style={{ zIndex: 1 }}>
+          <Photo3D src={A("s3c.jpg")} t0={L + 1.2} len={5} wide={[20, 70]} ry={[-6, 6]} z={[1.15, 1.25]} grade />
+        </AbsoluteFill>
+      </AbsoluteFill>
       <Shade top={0.45} bottom={0.95} mid={36} />
       {/* olympic lanes overlay */}
       <AbsoluteFill style={{ perspective: 1200, alignItems: "center", paddingTop: 360, opacity: lanes }}>
@@ -596,32 +622,25 @@ const End: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const L = SC.end.lead;
-  const logo = spring({ frame: f - s(0.4), fps: FPS, config: { damping: 13, stiffness: 90 } });
-  const pulse = 1 + 0.03 * Math.max(0, Math.sin((t - 4) * Math.PI * 1.9));
-  const sweep = ((t - 4) % 2.2) / 2.2;
+  const logo = spring({ frame: f - s(0.4), fps: FPS, config: { damping: 14, stiffness: 90 } });
   return (
-    <AbsoluteFill style={{ background: C.night }}>
-      {/* copper fins backdrop */}
-      <AbsoluteFill style={{ perspective: 1400 }}>
-        {Array.from({ length: 9 }).map((_, i) => (
-          <div key={i} style={{ position: "absolute", top: 0, bottom: 0, left: i * 120 + 10, width: 46, background: `linear-gradient(180deg, ${C.copperL}, ${C.copper} 50%, #5E2D12)`, opacity: 0.22, transform: `rotateY(${50 + 30 * Math.sin(t * 0.8 + i * 0.5)}deg)` }} />
-        ))}
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #FFFFFF 0%, #F6F1EA 100%)" }}>
+      {/* subtle 3D floor grid */}
+      <AbsoluteFill style={{ perspective: 900 }}>
+        <div style={{ position: "absolute", left: -400, right: -400, bottom: -200, height: 900, transform: "rotateX(70deg)", backgroundImage: "linear-gradient(rgba(120,72,40,.18) 2px, transparent 2px), linear-gradient(90deg, rgba(120,72,40,.18) 2px, transparent 2px)", backgroundSize: "90px 90px", backgroundPosition: `0 ${t * 40}px` }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 42%, rgba(15,17,21,.2), rgba(15,17,21,.9) 70%)" }} />
-      <AbsoluteFill style={{ alignItems: "center", paddingTop: 330, perspective: 1300 }}>
-        <div style={{ transform: `rotateX(${(1 - logo) * 80}deg) scale(${0.7 + 0.3 * logo})`, opacity: Math.min(1, logo * 1.5) }}>
-          <Img src={I("r/logo_light.png")} style={{ width: 600 }} />
+      <AbsoluteFill style={{ alignItems: "center", paddingTop: 300, perspective: 1300 }}>
+        <div style={{ transform: `rotateY(${(1 - logo) * 90}deg) scale(${0.75 + 0.25 * logo})`, opacity: Math.min(1, logo * 1.5) }}>
+          <Img src={I("r/logo_dark.png")} style={{ width: 640 }} />
         </div>
-        <div style={{ marginTop: 60, textAlign: "center" }}>
-          <Text3D at={L} size={70} style={{ whiteSpace: "nowrap" }}>DETAYLI BİLGİ</Text3D>
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 42, color: C.mute, marginTop: 10, opacity: pr(t, L + 1.15, L + 1.7) }}>ve daireyi yerinde görmek için</div>
+        <div style={{ marginTop: 70, textAlign: "center", fontFamily: DISP, fontWeight: 900, fontSize: 72, color: "#1A1A1A", letterSpacing: 1, opacity: pr(t, L, L + 0.6), transform: `translateY(${(1 - pr(t, L, L + 0.6)) * 30}px)` }}>DETAYLI BİLGİ</div>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 40, color: "#6B4A33", marginTop: 10, opacity: pr(t, L + 1.0, L + 1.6) }}>ve daireyi yerinde görmek için</div>
+        {/* phone: static, no motion */}
+        <div style={{ marginTop: 70, borderRadius: 26, background: "#1A1A1A", padding: "30px 56px", display: "flex", alignItems: "center", gap: 22, boxShadow: "0 12px 0 #6B4A33, 0 30px 60px rgba(0,0,0,.25)" }}>
+          <Icon n="phone" size={56} color="#C08A5B" sw={2.4} />
+          <span style={{ fontFamily: DISP, fontWeight: 800, fontSize: 62, color: C.white, whiteSpace: "nowrap", letterSpacing: 1 }}>{PHONE}</span>
         </div>
-        <div style={{ marginTop: 60, position: "relative", overflow: "hidden", borderRadius: 999, background: `linear-gradient(90deg, ${C.copperL}, ${C.copper})`, padding: "28px 52px", display: "flex", alignItems: "center", gap: 20, transform: `scale(${pr(t, L + 3.0, L + 3.6) * pulse})`, boxShadow: "0 14px 0 #5E2D12, 0 40px 80px rgba(0,0,0,.5)" }}>
-          <Icon n="phone" size={58} color={C.white} sw={2.4} />
-          <span style={{ fontFamily: DISP, fontWeight: 800, fontSize: 46, color: C.white, whiteSpace: "nowrap" }}>{PHONE}</span>
-          {t > 4 && <div style={{ position: "absolute", top: 0, bottom: 0, width: 140, left: `${-20 + sweep * 140}%`, background: "linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent)", transform: "skewX(-20deg)" }} />}
-        </div>
-        <div style={{ marginTop: 44, fontFamily: SANS, fontWeight: 800, fontSize: 36, letterSpacing: 10, color: C.white, opacity: pr(t, L + 3.4, L + 4) }}>İSTOVA · KAĞITHANE</div>
+        <div style={{ marginTop: 44, fontFamily: SANS, fontWeight: 800, fontSize: 34, letterSpacing: 10, color: "#6B4A33" }}>İSTOVA · KAĞITHANE</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -637,11 +656,11 @@ const Chrome: React.FC = () => {
   const prog = f / endAt;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <div style={{ position: "absolute", left: 44, top: 48, padding: "14px 22px", borderRadius: 22, background: "rgba(15,17,21,.62)", backdropFilter: "blur(10px)", opacity: intro }}>
-        <Img src={I("r/logo_light.png")} style={{ width: 170, display: "block" }} />
+      <div style={{ position: "absolute", left: 44, top: 48, padding: "12px 20px", borderRadius: 20, background: "rgba(255,255,255,.95)", boxShadow: "0 10px 30px rgba(0,0,0,.3)", opacity: intro }}>
+        <Img src={I("r/logo_dark.png")} style={{ width: 170, display: "block" }} />
       </div>
       <div style={{ position: "absolute", right: 48, top: 64, padding: "10px 24px", borderRadius: 999, background: C.copper, fontFamily: SANS, fontWeight: 800, fontSize: 30, letterSpacing: 4, color: C.white, opacity: intro }}>SATILIK 2+1</div>
-      <div style={{ position: "absolute", left: 60, bottom: 108, fontFamily: SANS, fontWeight: 800, fontSize: 34, letterSpacing: 3, color: C.white, opacity: intro, textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>{PHONE}</div>
+      <div style={{ position: "absolute", left: 60, bottom: 108, fontFamily: DISP, fontWeight: 800, fontSize: 36, letterSpacing: 1, color: C.white, padding: "8px 18px", borderRadius: 12, background: "rgba(15,17,21,.7)" }}>{PHONE}</div>
       <div style={{ position: "absolute", left: 60, right: 60, bottom: 70, height: 8, display: "flex", gap: 6, opacity: intro }}>
         {Array.from({ length: 24 }).map((_, i) => (
           <div key={i} style={{ flex: 1, borderRadius: 3, background: i / 24 < prog ? C.copperL : "rgba(255,255,255,.18)" }} />
@@ -678,7 +697,7 @@ export const Istova2: React.FC = () => {
       ))}
       <Audio src={I("music.mp3")} volume={(f) => {
         const a = SC.plan.from, b = SC.inside.from;
-        const boost = interpolate(f, [a - 6, a + 6, b - 6, b + 10], [0, 1, 1, 0], cl);
+        const boost = 0 * (a + b);
         return interpolate(f, [0, 20, total - 60, total - 5], [0, 0.17, 0.17, 0], cl) * (1 + 1.3 * boost);
       }} />
     </AbsoluteFill>
