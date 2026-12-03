@@ -14,6 +14,7 @@ import { Kumburgaz, KUMBURGAZ_TOTAL } from "./Kumburgaz";
 import { Batisehir, BATISEHIR_TOTAL } from "./Batisehir";
 import { Istova, ISTOVA_TOTAL } from "./Istova";
 import { Istova2, ISTOVA2_TOTAL } from "./Istova2";
+import { Tarla, TARLA_TOTAL } from "./Tarla";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -46,6 +47,14 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       </Folder>
+      <Composition
+        id="Tarla"
+        component={Tarla}
+        durationInFrames={TARLA_TOTAL}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="Istova2"
         component={Istova2}
