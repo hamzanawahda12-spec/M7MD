@@ -95,7 +95,7 @@ const Finish: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.06, mixBlendMode: "overlay" }}>
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.035 }}>
         <filter id="kg"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={f % 24} /></filter>
         <rect width={W} height={H} filter="url(#kg)" />
       </svg>
@@ -196,10 +196,7 @@ const RiseReveal: React.FC<{ p: number; t0?: number; len?: number }> = ({ p, t0 
   const N = 12;
   return (
     <AbsoluteFill style={{ background: C.forest }}>
-      <AbsoluteFill style={{ background: `radial-gradient(circle at 55% 45%, ${C.pine}, ${C.forest})` }} />
-      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.9, filter: "sepia(1) saturate(2.2) hue-rotate(-8deg) brightness(1.1)" }}>
-        <Pic src="aerial_lines.png" t0={t0} len={len} z={[1.12, 1.22]} ox={[58, 62]} />
-      </AbsoluteFill>
+      <Pic src="aerial_bp.jpg" t0={t0} len={len} z={[1.12, 1.22]} ox={[58, 62]} />
       {Array.from({ length: N }).map((_, i) => {
         const d = Math.abs(i - N / 2) / (N / 2);
         const q = interpolate(p, [d * 0.35, d * 0.35 + 0.55], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
@@ -224,8 +221,8 @@ const BlueprintReveal: React.FC<{ p: number; t0?: number; len?: number }> = ({ p
         {Array.from({ length: 13 }).map((_, i) => <line key={`v${i}`} x1={i * 90} y1={0} x2={i * 90} y2={H} stroke={C.goldL} />)}
         {Array.from({ length: 22 }).map((_, i) => <line key={`h${i}`} x1={0} y1={i * 90} x2={W} y2={i * 90} stroke={C.goldL} />)}
       </svg>
-      <AbsoluteFill style={{ mixBlendMode: "screen", filter: "sepia(1) saturate(2.2) hue-rotate(-8deg) brightness(1.1)" }}>
-        <Pic src="facade_lines.png" t0={t0} len={len} z={[1.08, 1.16]} ox={[58, 52]} />
+      <AbsoluteFill style={{ opacity: 0.95 }}>
+        <Pic src="facade_bp.jpg" t0={t0} len={len} z={[1.08, 1.16]} ox={[58, 52]} />
       </AbsoluteFill>
       <AbsoluteFill style={{ clipPath: `polygon(0 0, ${x}% 0, ${x - 18}% 100%, 0 100%)` }}>
         <Pic src="facade.jpg" t0={t0} len={len} z={[1.08, 1.16]} ox={[58, 52]} />
