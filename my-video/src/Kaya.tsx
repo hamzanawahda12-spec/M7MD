@@ -255,7 +255,7 @@ const Chip: React.FC<{ at: number; icon?: string; text: string; sub?: string; bi
   const sp = spring({ frame: f - s(at), fps: FPS, config: { damping: 15, stiffness: 150, mass: 0.7 } });
   return (
     <div style={{ perspective: 900 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 20, direction: "rtl", padding: big ? "22px 30px" : "16px 26px", borderRadius: 22, background: "rgba(14,42,32,.72)", border: `1.5px solid rgba(231,207,155,.7)`, backdropFilter: "blur(14px)", boxShadow: "0 20px 50px rgba(0,0,0,.35)", opacity: Math.min(1, sp * 1.6), transform: `rotateY(${(1 - sp) * -70}deg) translateX(${(1 - sp) * 40}px)`, transformOrigin: "right center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20, direction: "rtl", padding: big ? "22px 30px" : "16px 26px", borderRadius: 22, background: "rgba(14,42,32,.86)", border: `1.5px solid rgba(231,207,155,.7)`, boxShadow: "0 20px 50px rgba(0,0,0,.35)", opacity: Math.min(1, sp * 1.6), transform: `rotateY(${(1 - sp) * -70}deg) translateX(${(1 - sp) * 40}px)`, transformOrigin: "right center" }}>
         {icon && (
           <div style={{ width: big ? 76 : 64, height: big ? 76 : 64, borderRadius: 18, border: `1.5px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Icon n={icon} size={big ? 46 : 38} color={C.goldL} />
@@ -300,24 +300,21 @@ const Stage: React.FC<{ info: { dur: number; tr: Tr; next?: Tr }; children: Reac
   const f = useCurrentFrame();
   let transform = "none";
   let opacity = 1;
-  let blur = 0;
   let clip: string | undefined;
   let flash = 0;
   if (info.tr !== "none" && f < OVER) {
     const p = interpolate(f, [0, OVER], [0, 1], { ...cl, easing: inOut });
     if (info.tr === "iris") clip = `circle(${p * 120}% at 50% 50%)`;
     else transform = tf(info.tr, p, "in");
-    blur = Math.sin(Math.PI * p) * (info.tr === "whip" ? 22 : 8) * (1 - p);
     if (info.tr === "zoom") opacity = p;
     flash = Math.sin(Math.PI * p);
   } else if (info.next && info.next !== "none" && info.next !== "iris" && f >= info.dur) {
     const p = interpolate(f, [info.dur, info.dur + OVER], [0, 1], { ...cl, easing: inOut });
     transform = tf(info.next, p, "out");
-    blur = Math.sin(Math.PI * p) * (info.next === "whip" ? 22 : 8);
   }
   return (
     <AbsoluteFill style={{ perspective: 1700 }}>
-      <AbsoluteFill style={{ transform, opacity, clipPath: clip, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden", backfaceVisibility: "hidden" }}>
+      <AbsoluteFill style={{ transform, opacity, clipPath: clip, overflow: "hidden", backfaceVisibility: "hidden" }}>
         {children}
         {/* warm light-leak on entry */}
         {flash > 0.01 && <AbsoluteFill style={{ background: `radial-gradient(circle at 80% 20%, rgba(255,214,150,${0.55 * flash}), rgba(255,180,90,${0.15 * flash}) 40%, rgba(0,0,0,0) 70%)`, mixBlendMode: "screen" }} />}
@@ -777,7 +774,7 @@ export const KayaMusic: React.FC = () => {
   const total = TB.total;
   const end = TB.SC.end.from;
   return (
-    <AbsoluteFill style={{ background: "#000" }}>
+    <AbsoluteFill style={{ background: C.forest }}>
       {B_DEF.map((d) => {
         const S = B_COMP[d.k];
         const sc = TB.SC[d.k];
