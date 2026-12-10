@@ -82,8 +82,8 @@ const Pic: React.FC<{ src: string; t0?: number; len?: number; z?: [number, numbe
   const t = useT();
   const p = pr(t, t0, t0 + len, Easing.inOut(Easing.sin));
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: C.forest, perspective: 1500 }}>
-      <AbsoluteFill style={{ transform: `rotateY(${interpolate(p, [0, 1], ry)}deg) rotateX(${interpolate(p, [0, 1], rx)}deg) scale(${interpolate(p, [0, 1], z)})` }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: C.forest, perspective: ry[0] || ry[1] || rx[0] || rx[1] ? 1500 : undefined }}>
+      <AbsoluteFill style={{ transform: `${ry[0] || ry[1] || rx[0] || rx[1] ? `rotateY(${interpolate(p, [0, 1], ry)}deg) rotateX(${interpolate(p, [0, 1], rx)}deg) ` : ""}scale(${interpolate(p, [0, 1], z)})` }}>
         <Img src={A(src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${interpolate(p, [0, 1], ox)}% ${interpolate(p, [0, 1], oy)}%`, filter: `${Grade} brightness(${1 - dim})` }} />
       </AbsoluteFill>
     </AbsoluteFill>
@@ -197,16 +197,29 @@ const RiseReveal: React.FC<{ p: number; t0?: number; len?: number }> = ({ p, t0 
   return (
     <AbsoluteFill style={{ background: C.forest }}>
       <Pic src="aerial_bp.jpg" t0={t0} len={len} z={[1.12, 1.22]} ox={[58, 62]} />
-      {Array.from({ length: N }).map((_, i) => {
-        const d = Math.abs(i - N / 2) / (N / 2);
-        const q = interpolate(p, [d * 0.35, d * 0.35 + 0.55], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
+      {(() => {
+        const qs = Array.from({ length: N }).map((_, i) => {
+          const d = Math.abs(i - N / 2) / (N / 2);
+          return interpolate(p, [d * 0.35, d * 0.35 + 0.55], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
+        });
+        // single image layer, clipped by one polygon made of N rising bars
+        const pts: string[] = ["0% 100%"];
+        qs.forEach((q, i) => {
+          const x0 = (i / N) * 100, x1 = ((i + 1) / N) * 100, y = (1 - q) * 100;
+          pts.push(`${x0}% ${y}%`, `${x1}% ${y}%`);
+        });
+        pts.push("100% 100%");
         return (
-          <AbsoluteFill key={i} style={{ clipPath: `inset(${(1 - q) * 100}% ${100 - ((i + 1) / N) * 100}% 0 ${(i / N) * 100}%)` }}>
-            <Pic src="aerial.jpg" t0={t0} len={len} z={[1.12, 1.22]} ox={[58, 62]} />
-            {q > 0 && q < 1 && <div style={{ position: "absolute", left: `${(i / N) * 100}%`, width: `${100 / N}%`, top: `${(1 - q) * 100}%`, height: 6, background: C.goldL, boxShadow: `0 0 24px ${C.gold}` }} />}
-          </AbsoluteFill>
+          <>
+            <AbsoluteFill style={{ clipPath: `polygon(${pts.join(",")})` }}>
+              <Pic src="aerial.jpg" t0={t0} len={len} z={[1.12, 1.22]} ox={[58, 62]} />
+            </AbsoluteFill>
+            <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+              {qs.map((q, i) => (q > 0 && q < 1 ? <rect key={i} x={(i / N) * W} y={(1 - q) * H - 3} width={W / N} height={6} fill={C.goldL} /> : null))}
+            </svg>
+          </>
         );
-      })}
+      })()}
     </AbsoluteFill>
   );
 };
