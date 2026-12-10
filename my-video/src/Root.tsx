@@ -15,6 +15,7 @@ import { Batisehir, BATISEHIR_TOTAL } from "./Batisehir";
 import { Istova, ISTOVA_TOTAL } from "./Istova";
 import { Istova2, ISTOVA2_TOTAL } from "./Istova2";
 import { Tarla, TARLA_TOTAL } from "./Tarla";
+import { KayaVO, KAYA_A_TOTAL, KayaMusic, KAYA_B_TOTAL } from "./Kaya";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -47,6 +48,8 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       </Folder>
+      <Composition id="KayaVO" component={KayaVO} durationInFrames={KAYA_A_TOTAL} fps={FPS} width={1080} height={1920} />
+      <Composition id="KayaMusic" component={KayaMusic} durationInFrames={KAYA_B_TOTAL} fps={FPS} width={1080} height={1920} />
       <Composition
         id="Tarla"
         component={Tarla}
