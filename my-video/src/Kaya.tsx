@@ -517,7 +517,7 @@ const A_Loc: React.FC = () => {
   const t = useT();
   return (
     <AbsoluteFill>
-      <Vid src="d_site.mp4" rate={1} z={[1.0, 1.08]} len={6.3} />
+      <Vid src="d_site.mp4" rate={0.93} z={[1.0, 1.08]} len={6.6} />
       <Shade top={0.5} bottom={0.95} mid={34} />
       <AbsoluteFill style={{ padding: "0 70px", paddingTop: 250, alignItems: "flex-end" }}>
         <Label at={0.1} text="موقع استراتيجي" />
@@ -608,7 +608,7 @@ const B_DEF: SceneDef[] = [
   { k: "map", dur: BAR * 2.5, tr: "zoom" },
   { k: "rise", dur: BAR * 1.75, tr: "whip" },
   { k: "blue", dur: BAR * 1.75, tr: "cube" },
-  { k: "life", dur: BAR * 2, tr: "flip" },
+  { k: "life", dur: BAR * 2, tr: "rise" },
   { k: "inside", dur: BAR * 1.5, tr: "whip" },
   { k: "spa", dur: BAR * 1.5, tr: "zoom" },
   { k: "facts", dur: BAR * 2, tr: "rise" },
@@ -721,16 +721,26 @@ const B_Spa: React.FC = () => {
   const t = useT();
   const beat = 60 / 112.35;
   const words = ["جيم", "ساونا", "غرفة بخار", "حمام تركي"];
-  const i = Math.min(words.length - 1, Math.floor(t / beat / 1.5));
-  const local = t - i * beat * 1.5;
-  const p = pr(local, 0, 0.3);
+  const step = beat * 1.5;
   return (
     <AbsoluteFill>
-      <Pic src={i % 2 ? "balcony.jpg" : "firepit.jpg"} t0={0} len={3.3} z={[1.15 + i * 0.04, 1.25 + i * 0.04]} ox={[40 + i * 6, 50 + i * 4]} dim={0.15} />
+      {/* one continuous slow camera move — no hard cuts */}
+      <Pic src="firepit.jpg" t0={0} len={3.4} z={[1.12, 1.3]} ox={[38, 56]} dim={0.15} />
       <AbsoluteFill style={{ background: "rgba(14,42,32,.35)" }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-        <div style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 150, color: C.ivory, direction: "rtl", opacity: p, transform: `scale(${1.25 - 0.25 * p})`, textShadow: "0 10px 40px rgba(0,0,0,.6)" }}>{words[i]}</div>
-        <div style={{ width: 200 * p, height: 2, background: C.goldL, marginTop: 10 }} />
+        <div style={{ position: "relative", width: W, height: 260 }}>
+          {words.map((w, i) => {
+            const a = i * step;
+            const pin = pr(t, a, a + 0.3);
+            const pout = i < words.length - 1 ? pr(t, a + step - 0.15, a + step + 0.15) : 0;
+            const o = pin * (1 - pout);
+            if (o <= 0) return null;
+            return (
+              <div key={w} style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center", fontFamily: AR_HEAD, fontWeight: 700, fontSize: 150, color: C.ivory, direction: "rtl", opacity: o, transform: `translateY(${(1 - pin) * 40 - pout * 40}px)`, textShadow: "0 10px 40px rgba(0,0,0,.6)" }}>{w}</div>
+            );
+          })}
+        </div>
+        <div style={{ width: 200, height: 2, background: C.goldL, marginTop: 10 }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
