@@ -88,7 +88,7 @@ const SiteMap: React.FC<{ road: number; park: number; parcel: number; area: numb
       <div style={{ position: "absolute", left: 70, top: 1300, opacity: park }}>
         <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 48, color: WHITE, textShadow: SHADOW, direction: "rtl" }}>حديقة شاملار الطبيعية</span>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", opacity: area }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", opacity: area }}>
         <span style={{ fontFamily: LAT, fontWeight: 900, fontSize: 150, color: WHITE, textShadow: `0 0 30px rgba(255,106,19,.6), ${SHADOW}`, ...NUMS }}>8,000 m²</span>
       </div>
     </AbsoluteFill>
@@ -182,8 +182,8 @@ const BuildBody: React.FC<{ rate?: number; textAt?: number }> = ({ rate = 1.08, 
     <Vid src="v_build.mp4" rate={rate} />
     <Grad top={0.3} bottom={0.65} />
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 220 }}>
-      <T at={textAt} size={72} weight={900}>4 مبانٍ · 5 طوابق</T>
-      <T at={textAt + 0.4} size={56} weight={800} color={ORANGE_L}>79 شقة · 9 محلات تجارية</T>
+      <T at={textAt} size={72} weight={900}>4 مبانٍ بـ 5 طوابق فقط</T>
+      <T at={textAt + 0.4} size={56} weight={800} color={ORANGE_L}>79 شقة و 9 محلات تجارية</T>
     </AbsoluteFill>
   </AbsoluteFill>
 );
@@ -193,7 +193,7 @@ const InteriorBody: React.FC<{ rate?: number; textAt?: number }> = ({ rate = 1.4
     <Grad top={0.3} bottom={0.65} />
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 220 }}>
       <T at={textAt} size={68} weight={900} font={LAT}>2+1 · 2+1 Dublex · 3+1</T>
-      <T at={textAt + 0.35} size={54} weight={800} color={ORANGE_L}>أسقف مرتفعة · بلكونات واسعة</T>
+      <T at={textAt + 0.35} size={54} weight={800} color={ORANGE_L}>أسقف مرتفعة وبلكونات واسعة</T>
     </AbsoluteFill>
   </AbsoluteFill>
 );
@@ -237,7 +237,7 @@ const A_SCENES: Record<string, React.FC> = {
     const t = useT();
     return (
       <AbsoluteFill>
-        <SiteMap road={pr(t, 0.2, 1.4, inOut)} park={pr(t, 0.9, 1.4, (x) => x)} parcel={pr(t, 3.4, 4.6, inOut)} area={pr(t, 5.3, 5.65, (x) => x)} />
+        {(() => { const fo = 1 - pr(t, 6.9, 7.5, (x) => x); return <SiteMap road={pr(t, 0.2, 1.4, inOut) * fo} park={pr(t, 0.9, 1.4, (x) => x) * fo} parcel={pr(t, 3.4, 4.6, inOut) * fo} area={pr(t, 5.3, 5.65, (x) => x) * fo} />; })()}
         <Grad top={0.3} bottom={0.3} />
       </AbsoluteFill>
     );
@@ -250,7 +250,7 @@ const A_SCENES: Record<string, React.FC> = {
       <Grad top={0.3} bottom={0.65} />
       <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 220, gap: 2 }}>
         <T at={0.15} size={70} weight={900}>جيم وفيتنس</T>
-        <T at={1.15} size={70} weight={900}>ساونا · غرفة بخار</T>
+        <T at={1.15} size={70} weight={900}>ساونا وغرفة بخار</T>
         <T at={3.4} size={70} weight={900} color={ORANGE_L}>حمّام تركي</T>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -333,7 +333,7 @@ const B_SCENES: Record<string, React.FC> = {
     const t = useT();
     return (
       <AbsoluteFill>
-        <SiteMap road={pr(t, 0.1, 1.0, inOut)} park={pr(t, 0.7, 1.1, (x) => x)} parcel={pr(t, 1.6, 2.6, inOut)} area={pr(t, 3.0, 3.3, (x) => x)} />
+        {(() => { const fo = 1 - pr(t, 4.5, 5.1, (x) => x); return <SiteMap road={pr(t, 0.1, 1.0, inOut) * fo} park={pr(t, 0.7, 1.1, (x) => x) * fo} parcel={pr(t, 1.6, 2.6, inOut) * fo} area={pr(t, 3.0, 3.3, (x) => x) * fo} />; })()}
         <Grad top={0.3} bottom={0.3} />
       </AbsoluteFill>
     );
@@ -359,7 +359,7 @@ const B_SCENES: Record<string, React.FC> = {
         ) : null))}
         <Grad top={0.3} bottom={0.65} />
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 230 }}>
-          <T at={0.2} size={64} weight={900}>جيم · ساونا · غرفة بخار</T>
+          <T at={0.2} size={64} weight={900}>جيم، ساونا، غرفة بخار</T>
           <T at={0.5} size={64} weight={900} color={ORANGE_L}>حمّام تركي</T>
         </AbsoluteFill>
       </AbsoluteFill>
