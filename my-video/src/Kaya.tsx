@@ -124,7 +124,7 @@ const ArT: React.FC<{ at: number; children: React.ReactNode; size?: number; colo
   const sp = spring({ frame: f - s(at), fps: FPS, config: { damping: 18, stiffness: 110, mass: 0.9 } });
   return (
     <div style={{ perspective: 1100, direction: "rtl", ...style }}>
-      <div style={{ fontFamily: font, fontWeight: weight, fontSize: size, lineHeight: 1.25, color, textShadow: depth ? ext(depth, side) : "0 6px 26px rgba(0,0,0,.45)", opacity: Math.min(1, sp * 1.5), transform: `translateY(${(1 - sp) * 40}px) rotateX(${(1 - sp) * 60}deg)`, transformOrigin: "50% 100%", clipPath: `inset(0 0 ${(1 - Math.min(1, sp * 1.3)) * 100}% 0)` }}>
+      <div style={{ fontFamily: font, fontWeight: weight, fontSize: size, lineHeight: 1.25, color, textShadow: depth ? ext(depth, side) : "0 6px 26px rgba(0,0,0,.45)", opacity: Math.min(1, sp * 1.5) }}>
         {children}
       </div>
     </div>
@@ -145,15 +145,16 @@ const Label: React.FC<{ at: number; text: string; color?: string; align?: "flex-
 
 const Num: React.FC<{ at: number; to: number; dur?: number; prefix?: string }> = ({ at, to, dur = 1.2, prefix = "" }) => {
   const t = useT();
-  return <>{prefix}{Math.round(to * pr(t, at, at + dur, Easing.out(Easing.cubic))).toLocaleString("en-US")}</>;
+  void t; void at; void dur;
+  return <>{prefix}{to.toLocaleString("en-US")}</>;
 };
 
 /* --------------------------------------------- 1. drone site map (annotated) */
 const ROAD = "M40 520 C 180 680, 330 860, 470 1000 S 760 1270, 1080 1520";
 const PARCEL = "500,900 640,860 900,880 1010,940 1040,1160 940,1210 760,1150 590,1020";
-const SiteMap: React.FC<{ road: number; park: number; parcel: number; count: number; countAt: number; zoom?: [number, number]; len?: number }> = ({ road, park, parcel, count, countAt, zoom = [1.0, 1.18], len = 8 }) => {
+const SiteMap: React.FC<{ road: number; park: number; parcel: number; count: number; countAt: number; zoom?: [number, number]; len?: number }> = ({ road, park, parcel, count, countAt, zoom: _zoom = [1.04, 1.04], len = 8 }) => {
   const t = useT();
-  const z = interpolate(t, [0, len], zoom, { ...cl, easing: Easing.inOut(Easing.sin) });
+  const z = 1.04; void _zoom; void len;
   const glow = 0.55 + 0.45 * Math.sin(t * 5);
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: C.forest }}>
@@ -173,7 +174,7 @@ const SiteMap: React.FC<{ road: number; park: number; parcel: number; count: num
         </div>
       </AbsoluteFill>
         {/* park label */}
-        <div style={{ position: "absolute", left: 70, top: 1300, opacity: park, transform: `translateY(${(1 - park) * 30}px)`, direction: "rtl" }}>
+        <div style={{ position: "absolute", left: 70, top: 1300, opacity: park, direction: "rtl" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, background: "rgba(14,42,32,.82)", border: `2px solid ${C.goldL}`, padding: "12px 22px", borderRadius: 16 }}>
             <Icon n="leaf" size={40} color="#9BE3BC" sw={2} />
             <span style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 40, color: C.ivory }}>حديقة شاملار الطبيعية</span>
@@ -181,7 +182,7 @@ const SiteMap: React.FC<{ road: number; park: number; parcel: number; count: num
         </div>
       {/* 3D area counter over the parcel */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center", perspective: 900, opacity: count }}>
-        <div style={{ transform: `rotateX(${(1 - count) * 70}deg) translateZ(${count * 20}px)`, textAlign: "center" }}>
+        <div style={{ textAlign: "center" }}>
           <div style={{ ...NUMS, fontFamily: SERIF, fontWeight: 700, fontSize: 190, lineHeight: 0.9, color: C.ivory, textShadow: ext(10, "#7A5F2E") }}>
             <Num at={countAt} to={8000} dur={1.3} /><span style={{ fontSize: 100, color: C.goldL }}> m²</span>
           </div>
@@ -268,7 +269,7 @@ const Chip: React.FC<{ at: number; icon?: string; text: string; sub?: string; bi
   const sp = spring({ frame: f - s(at), fps: FPS, config: { damping: 15, stiffness: 150, mass: 0.7 } });
   return (
     <div style={{ perspective: 900 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 20, direction: "rtl", padding: big ? "22px 30px" : "16px 26px", borderRadius: 22, background: "rgba(14,42,32,.86)", border: `1.5px solid rgba(231,207,155,.7)`, boxShadow: "0 20px 50px rgba(0,0,0,.35)", opacity: Math.min(1, sp * 1.6), transform: `rotateY(${(1 - sp) * -70}deg) translateX(${(1 - sp) * 40}px)`, transformOrigin: "right center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20, direction: "rtl", padding: big ? "22px 30px" : "16px 26px", borderRadius: 22, background: "rgba(14,42,32,.86)", border: `1.5px solid rgba(231,207,155,.7)`, boxShadow: "0 20px 50px rgba(0,0,0,.35)", opacity: Math.min(1, sp * 1.6) }}>
         {icon && (
           <div style={{ width: big ? 76 : 64, height: big ? 76 : 64, borderRadius: 18, border: `1.5px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Icon n={icon} size={big ? 46 : 38} color={C.goldL} />
@@ -363,7 +364,7 @@ const EndCard: React.FC<{ line?: boolean }> = ({ line = true }) => {
       <Pic src="sunset.jpg" len={5} z={[1.25, 1.35]} ox={[48, 52]} oy={[45, 45]} dim={0.1} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,42,32,.25) 0%, rgba(14,42,32,.55) 40%, rgba(14,42,32,.92) 75%)" }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", perspective: 1400 }}>
-        <div style={{ width: 860, padding: "60px 40px 56px", borderRadius: 44, background: C.ivory, boxShadow: "0 40px 100px rgba(0,0,0,.5)", display: "flex", flexDirection: "column", alignItems: "center", transform: `rotateY(${(1 - logo) * -80}deg) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5) }}>
+        <div style={{ width: 860, padding: "60px 40px 56px", borderRadius: 44, background: C.ivory, boxShadow: "0 40px 100px rgba(0,0,0,.5)", display: "flex", flexDirection: "column", alignItems: "center", opacity: Math.min(1, logo * 1.5) }}>
           <Img src={A("logo_dark.png")} style={{ width: 520 }} />
           <div style={{ width: 120, height: 2, background: C.gold, margin: "34px 0 26px" }} />
           {line && <div style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 54, color: C.forest, direction: "rtl", opacity: pr(t, 0.4, 0.9) }}>للأسعار وخطط الدفع تواصل معنا</div>}
@@ -436,7 +437,7 @@ const A_Land: React.FC = () => {
 const A_Build: React.FC = () => {
   const t = useT();
   const L = 0.15;
-  const floor = Math.max(1, Math.min(5, Math.floor(1 + 4 * pr(t, L + 1.86, L + 2.9, Easing.out(Easing.quad)))));
+  const floor = 5;
   return (
     <AbsoluteFill>
       <RiseReveal p={pr(t, 0.1, 2.0, inOut)} len={6.2} />
@@ -453,7 +454,7 @@ const A_Build: React.FC = () => {
           ].map(([n, lab, at], i) => {
             const p = pr(t, at as number, (at as number) + 0.6);
             return (
-              <div key={i} style={{ width: 290, padding: "22px 10px", borderRadius: 26, background: "rgba(14,42,32,.78)", border: `1.5px solid ${C.gold}`, textAlign: "center", opacity: p, transform: `perspective(900px) rotateX(${(1 - p) * -80}deg)`, transformOrigin: "50% 0%" }}>
+              <div key={i} style={{ width: 290, padding: "22px 10px", borderRadius: 26, background: "rgba(14,42,32,.78)", border: `1.5px solid ${C.gold}`, textAlign: "center", opacity: p }}>
                 <div style={{ ...NUMS, fontFamily: SERIF, fontWeight: 700, fontSize: 130, lineHeight: 0.95, color: C.goldL }}>{n as React.ReactNode}</div>
                 <div style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 36, color: C.ivory, marginTop: 6 }}>{lab as string}</div>
               </div>
@@ -526,7 +527,7 @@ const A_Loc: React.FC = () => {
         {LOC_ITEMS.map(([ic, name, d, at]) => {
           const p = pr(t, at, at + 0.5);
           return (
-            <div key={name} style={{ display: "flex", alignItems: "center", gap: 18, direction: "rtl", padding: "14px 22px", borderRadius: 18, background: "rgba(14,42,32,.78)", borderRight: `4px solid ${C.gold}`, opacity: p, transform: `translateX(${(1 - p) * 80}px)` }}>
+            <div key={name} style={{ display: "flex", alignItems: "center", gap: 18, direction: "rtl", padding: "14px 22px", borderRadius: 18, background: "rgba(14,42,32,.78)", borderRight: `4px solid ${C.gold}`, opacity: p }}>
               <Icon n={ic} size={44} color={C.goldL} sw={1.8} />
               <span style={{ flex: 1, fontFamily: AR_HEAD, fontWeight: 600, fontSize: 38, color: C.ivory }}>{name}</span>
               <span style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 40, color: C.goldL }}>{d}</span>
@@ -551,7 +552,7 @@ const A_Invest: React.FC = () => {
             <svg width={150} height={150} viewBox="0 0 100 100">
               <circle cx={50} cy={50} r={42} fill="none" stroke="rgba(231,207,155,.25)" strokeWidth={6} />
               <circle cx={50} cy={50} r={42} fill="none" stroke={C.goldL} strokeWidth={6} strokeLinecap="round" strokeDasharray={`${ring * 264} 264`} transform="rotate(-90 50 50)" />
-              <text x={50} y={60} textAnchor="middle" style={NUMS} fontFamily={SERIF} fontWeight={700} fontSize={34} fill={C.ivory}>{Math.round(36 * ring)}</text>
+              <text x={50} y={60} textAnchor="middle" style={NUMS} fontFamily={SERIF} fontWeight={700} fontSize={34} fill={C.ivory}>36</text>
             </svg>
             <div style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 38, color: C.ivory, direction: "rtl" }}>شهراً تقسيط</div>
           </div>
@@ -628,12 +629,7 @@ const B_Intro: React.FC = () => {
       <Shade top={0.35} bottom={0.85} mid={44} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: 120 }}>
         <div style={{ width: 600 * pr(t, 0.5, 1.6, inOut), height: 2, background: C.goldL, marginBottom: 30 }} />
-        <div style={{ display: "flex", perspective: 900 }}>
-          {letters.map((ch, i) => {
-            const p = pr(t, 0.9 + i * 0.06, 1.6 + i * 0.06);
-            return <span key={i} style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 118, letterSpacing: 10, color: C.ivory, display: "inline-block", opacity: p, transform: `translateY(${(1 - p) * 50}px) rotateX(${(1 - p) * -90}deg)`, textShadow: "0 6px 30px rgba(0,0,0,.5)" }}>{ch}</span>;
-          })}
-        </div>
+        <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 118, letterSpacing: 10, color: C.ivory, opacity: pr(t, 0.9, 1.6), textShadow: "0 6px 30px rgba(0,0,0,.5)" }}>{letters.join("")}</div>
         <ArT at={2.1} size={72} color={C.goldL} style={{ marginTop: 12, textAlign: "center" }}>فخامة السكن وسط الطبيعة</ArT>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -644,7 +640,7 @@ const B_Map: React.FC = () => {
   const t = useT();
   return (
     <AbsoluteFill>
-      <SiteMap road={pr(t, 0.2, 1.3, inOut)} park={pr(t, 1.1, 1.8)} parcel={pr(t, 2.0, 3.1, inOut)} count={pr(t, 3.0, 3.5)} countAt={3.05} zoom={[1.0, 1.22]} len={5.4} />
+      <SiteMap road={pr(t, 0.2, 1.3, inOut)} park={pr(t, 1.1, 1.8)} parcel={pr(t, 2.0, 3.1, inOut)} count={pr(t, 3.0, 3.5)} countAt={3.05} len={5.4} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,42,32,.65) 0%, rgba(14,42,32,0) 18%)" }} />
     </AbsoluteFill>
   );
@@ -736,7 +732,7 @@ const B_Spa: React.FC = () => {
             const o = pin * (1 - pout);
             if (o <= 0) return null;
             return (
-              <div key={w} style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center", fontFamily: AR_HEAD, fontWeight: 700, fontSize: 150, color: C.ivory, direction: "rtl", opacity: o, transform: `translateY(${(1 - pin) * 40 - pout * 40}px)`, textShadow: "0 10px 40px rgba(0,0,0,.6)" }}>{w}</div>
+              <div key={w} style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center", fontFamily: AR_HEAD, fontWeight: 700, fontSize: 150, color: C.ivory, direction: "rtl", opacity: o, textShadow: "0 10px 40px rgba(0,0,0,.6)" }}>{w}</div>
             );
           })}
         </div>
@@ -758,7 +754,7 @@ const B_Facts: React.FC = () => {
           const at = 0.15 + i * (60 / 112.35) * 2;
           const p = pr(t, at, at + 0.45);
           return (
-            <div key={big} style={{ textAlign: "center", opacity: p, transform: `perspective(900px) rotateX(${(1 - p) * -90}deg)`, direction: "rtl" }}>
+            <div key={big} style={{ textAlign: "center", opacity: p, direction: "rtl" }}>
               <div style={{ fontFamily: big.includes("m²") ? SERIF : AR_HEAD, ...NUMS, fontWeight: 700, fontSize: 104, color: C.goldL, lineHeight: 1.1, textShadow: "0 8px 30px rgba(0,0,0,.5)", direction: big.includes("m²") ? "ltr" : "rtl" }}>{big}</div>
               <div style={{ fontFamily: AR_BODY, fontWeight: 700, fontSize: 38, color: C.ivory }}>{small}</div>
             </div>
@@ -779,7 +775,7 @@ const B_Loc: React.FC = () => {
         {LOC_ITEMS.filter((_, i) => i !== 2).map(([ic, name, d], i) => {
           const p = pr(t, 0.2 + i * 0.25, 0.65 + i * 0.25);
           return (
-            <div key={name} style={{ display: "flex", alignItems: "center", gap: 18, direction: "rtl", padding: "12px 22px", borderRadius: 18, background: "rgba(14,42,32,.78)", borderRight: `4px solid ${C.gold}`, opacity: p, transform: `translateX(${(1 - p) * 80}px)` }}>
+            <div key={name} style={{ display: "flex", alignItems: "center", gap: 18, direction: "rtl", padding: "12px 22px", borderRadius: 18, background: "rgba(14,42,32,.78)", borderRight: `4px solid ${C.gold}`, opacity: p }}>
               <Icon n={ic} size={40} color={C.goldL} sw={1.8} />
               <span style={{ flex: 1, fontFamily: AR_HEAD, fontWeight: 600, fontSize: 36, color: C.ivory }}>{name}</span>
               <span style={{ fontFamily: AR_HEAD, fontWeight: 700, fontSize: 38, color: C.goldL }}>{d}</span>
